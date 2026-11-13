@@ -1,0 +1,16 @@
+{
+  "devDependencies": {
+    "@playwright/test": "1.65.0"
+  },
+  "name": "kamuncheol-filming-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "playwright test",
+    "test:timeline": "node --test tests/timeline.test.mjs",
+    "comparison": "node tools/comparison.mjs"
+  }
+}

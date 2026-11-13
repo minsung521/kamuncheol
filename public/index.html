@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1470, initial-scale=1">
+  <meta name="theme-color" content="#fee500">
+  <title>카문철 · 과실비율 판정소</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/fonts/Jua-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="stage" aria-label="카문철 촬영용 데모" aria-busy="true">
+    <section id="upload" aria-label="대화 캡처 업로드">
+      <img class="hero hero-main" src="/assets/02_주먹파이팅_남색.png" alt="">
+      <img class="hero hero-peek" src="/assets/15_저예요저.png" alt="">
+      <img class="hero hero-explain" src="/assets/05_손바닥설명.png" alt="">
+      <div class="upload-column">
+        <div class="main-logo-row"><div class="logo main-logo"><div class="logo-pill"><span>카<small>톡</small></span><span><small>한</small>문철</span></div><img class="logo-tail" src="/assets/logo-tail.svg" alt=""></div><span class="dm-label">DM 가능</span></div>
+        <div class="upload-headline"><h1>카톡 싸움, 누구 과실이야?</h1><p>대화 캡처를 올리면 과실비율을 판정해드려요</p></div>
+        <div class="card upload-card" id="drop-target">
+          <span class="chip" id="file-count">제보 자료 0장</span>
+          <div id="thumbnails" class="thumbnails">
+            <button class="dropzone" id="empty-picker" type="button" aria-label="대화 캡처 선택">
+              <img src="/assets/10_책상앞깍지.png" alt="">
+              <span>대화 캡처를 끌어다 놓거나</span><span>클릭해서 올려주세요</span><small>최대 3장 · 오른쪽 말풍선 = 나</small>
+            </button>
+          </div>
+          <p class="upload-hint">오른쪽 말풍선이 제보자(나)로 판정돼요</p>
+        </div>
+        <button id="analyze" class="primary-button" type="button" disabled>과실비율 판정 받기</button>
+      </div>
+    </section>
+    <section id="analysis" hidden aria-label="분석 중">
+      <img class="analysis-hero" src="/assets/07_과실비율은몇대몇.png" alt="">
+      <div class="analysis-column">
+        <div class="analysis-logo-row"><div class="logo analysis-logo"><div class="logo-pill"><span>카<small>톡</small></span><span><small>한</small>문철</span></div><img class="logo-tail" src="/assets/logo-tail.svg" alt=""></div><span>카톡 과실비율 판정소</span></div>
+        <p class="card analysis-speech">대화를 다시 돌려보겠습니다...</p>
+        <div class="card progress-card"><div class="progress-step"><span>메시지 18개 확인</span><span class="chip">완료</span></div><div class="progress-step"><span>결정적 장면 찾는 중</span><span class="chip accent-chip">진행 중</span></div><div class="progress-step muted"><span>과실 산정</span><span class="chip muted-chip">대기</span></div><div class="progress-track" role="progressbar" aria-label="분석 진행" aria-valuemin="0" aria-valuemax="100"><div id="progress-fill"></div></div></div>
+      </div>
+    </section>
+    <section id="result" hidden aria-label="판정 결과">
+      <div id="result-background">
+        <header class="result-logo-row"><div class="logo result-logo"><div class="logo-pill"><span>카<small>톡</small></span><span><small>한</small>문철</span></div><img class="logo-tail" src="/assets/logo-tail.svg" alt=""></div><span>카톡 과실비율 판정소</span></header>
+        <div class="phone" aria-label="사건 재연 폰">
+          <div class="phone-screen"><img class="phone-status" src="/assets/statusbar.png" alt="9:41"><img class="phone-home" src="/assets/home.png" alt=""></div>
+          <div class="phone-header"><span class="record-dot"></span><strong>사건 재연</strong><small>2026카톡 제1127호</small></div>
+          <div class="chat-viewport"><div id="chat" class="chat"></div></div>
+        </div>
+        <div class="case-header"><p>2026카톡 제1127호</p><h2><span class="corner-open">「</span>아무거나 연쇄거부<span class="corner-close">」</span> 사건</h2></div>
+        <div id="ratio-slot" aria-hidden="true"></div>
+        <div class="card breakdown"><span class="chip">과실 산정 내역</span><div id="fault-rows"></div></div>
+        <div class="card verdict" id="verdict"><div class="verdict-line"><span class="chip outline-chip">결정적 장면</span><span>제보자 “아무거나”</span></div><span class="chip outline-chip">판결</span><p>편의점에서도 같은 사고가 예상된다.</p></div>
+        <img id="stamp" src="/assets/stamp.png" alt="판정완료 2026.11.13">
+      </div>
+      <div id="reaction" aria-hidden="true"><img id="reaction-image" alt=""></div>
+      <div id="dim" aria-hidden="true"></div>
+      <img id="final-han" src="/assets/04_100대0상자_상자제거.png" alt="과실 카드를 가리키는 한문철">
+      <div class="card ratio-card" id="ratio-card"><span class="chip">과실비율</span><div class="ratio-numbers"><div class="ratio-person"><p>제보자</p><p id="reporter-number" class="reporter-number">?</p></div><p class="ratio-colon">:</p><div class="ratio-person other-person"><p>상대</p><p id="other-number" class="other-number">?</p></div></div><div class="ratio-track"><div id="reporter-bar"></div><div class="other-bar"></div></div></div>
+      <div id="final-bubble"><img src="/assets/speech-bubble.svg" alt=""><p>이건 <span>제보자분</span>이<br>잘못하셨네요~!</p></div>
+      <button id="details" type="button" class="secondary-button">결과 자세히 보기 ▸</button>
+    </section>
+  </main>
+  <input id="file-input" type="file" accept="image/*" multiple hidden>
+  <aside id="developer" hidden aria-label="촬영 설정"></aside>
+  <div id="status-message" class="sr-only" role="status"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

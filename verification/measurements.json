@@ -1,0 +1,394 @@
+{
+  "browser": "Chromium / installed Google Chrome",
+  "errors": [],
+  "external": [],
+  "measurements": {
+    "00": {
+      "viewport": [
+        1470,
+        923
+      ],
+      "state": {
+        "screen": "00",
+        "time": 0,
+        "running": false,
+        "ready": true,
+        "uploads": [],
+        "detailsLocked": false,
+        "error": null
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "images": [
+        {
+          "src": "/assets/02_주먹파이팅_남색.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/15_저예요저.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/05_손바닥설명.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/logo-tail.svg",
+          "loaded": true
+        },
+        {
+          "src": "/assets/10_책상앞깍지.png",
+          "loaded": true
+        }
+      ]
+    },
+    "01": {
+      "viewport": [
+        1470,
+        923
+      ],
+      "state": {
+        "screen": "01",
+        "time": 0,
+        "running": false,
+        "ready": true,
+        "uploads": [
+          "01_앞부분 (IMG_0385).png",
+          "02_뒷부분 (IMG_0387).png"
+        ],
+        "detailsLocked": false,
+        "error": null
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "images": [
+        {
+          "src": "/assets/02_주먹파이팅_남색.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/15_저예요저.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/05_손바닥설명.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/logo-tail.svg",
+          "loaded": true
+        },
+        {
+          "src": "blob:http://127.0.0.1:4173/b5dcc6be-4cd3-4678-afdd-fff5a78a6fce",
+          "loaded": true
+        },
+        {
+          "src": "blob:http://127.0.0.1:4173/a2cb32b5-9141-434f-8133-890d0f1de368",
+          "loaded": true
+        }
+      ]
+    },
+    "02": {
+      "viewport": [
+        1470,
+        923
+      ],
+      "state": {
+        "screen": "02",
+        "time": 1562.5,
+        "running": false,
+        "ready": true,
+        "uploads": [
+          "01_앞부분 (IMG_0385).png",
+          "02_뒷부분 (IMG_0387).png"
+        ],
+        "detailsLocked": false,
+        "error": null
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "images": [
+        {
+          "src": "/assets/07_과실비율은몇대몇.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/logo-tail.svg",
+          "loaded": true
+        }
+      ]
+    },
+    "03-1": {
+      "viewport": [
+        1470,
+        923
+      ],
+      "state": {
+        "screen": "03-1",
+        "time": 3400,
+        "running": false,
+        "ready": true,
+        "uploads": [
+          "01_앞부분 (IMG_0385).png",
+          "02_뒷부분 (IMG_0387).png"
+        ],
+        "detailsLocked": false,
+        "error": null
+      },
+      "card": {
+        "x": 517,
+        "y": 174.453125,
+        "w": 520,
+        "h": 219
+      },
+      "images": [
+        {
+          "src": "/assets/logo-tail.svg",
+          "loaded": true
+        },
+        {
+          "src": "/assets/statusbar.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/home.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/12_%EC%96%B4%EB%A6%AC%EB%91%A5%EC%A0%88.png",
+          "loaded": true
+        }
+      ]
+    },
+    "03-2": {
+      "viewport": [
+        1470,
+        923
+      ],
+      "state": {
+        "screen": "03-2",
+        "time": 5400,
+        "running": false,
+        "ready": true,
+        "uploads": [
+          "01_앞부분 (IMG_0385).png",
+          "02_뒷부분 (IMG_0387).png"
+        ],
+        "detailsLocked": false,
+        "error": null
+      },
+      "card": {
+        "x": 517,
+        "y": 174.453125,
+        "w": 520,
+        "h": 219
+      },
+      "images": [
+        {
+          "src": "/assets/logo-tail.svg",
+          "loaded": true
+        },
+        {
+          "src": "/assets/statusbar.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/home.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/11_%EC%9E%85%EB%B2%8C%EB%A6%AC%EA%B3%A0%EA%B2%BD%EC%95%85.png",
+          "loaded": true
+        }
+      ]
+    },
+    "03-3": {
+      "viewport": [
+        1470,
+        923
+      ],
+      "state": {
+        "screen": "03-3",
+        "time": 7400,
+        "running": false,
+        "ready": true,
+        "uploads": [
+          "01_앞부분 (IMG_0385).png",
+          "02_뒷부분 (IMG_0387).png"
+        ],
+        "detailsLocked": false,
+        "error": null
+      },
+      "card": {
+        "x": 517,
+        "y": 174.453125,
+        "w": 520,
+        "h": 219
+      },
+      "images": [
+        {
+          "src": "/assets/logo-tail.svg",
+          "loaded": true
+        },
+        {
+          "src": "/assets/statusbar.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/home.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/14_%EB%B3%B4%EC%9D%B4%EB%8A%94%EB%A7%8C%ED%81%BC%EA%B1%B1%EC%A0%95%EA%B0%80%EB%93%9D.png",
+          "loaded": true
+        }
+      ]
+    },
+    "03-4": {
+      "viewport": [
+        1470,
+        923
+      ],
+      "state": {
+        "screen": "03-4",
+        "time": 9400,
+        "running": false,
+        "ready": true,
+        "uploads": [
+          "01_앞부분 (IMG_0385).png",
+          "02_뒷부분 (IMG_0387).png"
+        ],
+        "detailsLocked": false,
+        "error": null
+      },
+      "card": {
+        "x": 517,
+        "y": 174.453125,
+        "w": 520,
+        "h": 219
+      },
+      "images": [
+        {
+          "src": "/assets/logo-tail.svg",
+          "loaded": true
+        },
+        {
+          "src": "/assets/statusbar.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/home.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/09_%EB%B0%B1%EB%8C%80%EB%B9%B5%EC%95%84%EB%8B%88%EB%9D%BC%EB%A7%8C%EB%8C%80%EB%B9%B5.png",
+          "loaded": true
+        }
+      ]
+    },
+    "03-5": {
+      "viewport": [
+        1470,
+        923
+      ],
+      "state": {
+        "screen": "03-5",
+        "time": 11000,
+        "running": false,
+        "ready": true,
+        "uploads": [
+          "01_앞부분 (IMG_0385).png",
+          "02_뒷부분 (IMG_0387).png"
+        ],
+        "detailsLocked": false,
+        "error": null
+      },
+      "card": {
+        "x": 517,
+        "y": 174.453125,
+        "w": 520,
+        "h": 219
+      },
+      "images": [
+        {
+          "src": "/assets/logo-tail.svg",
+          "loaded": true
+        },
+        {
+          "src": "/assets/statusbar.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/home.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/stamp.png",
+          "loaded": true
+        }
+      ]
+    },
+    "03-6": {
+      "viewport": [
+        1470,
+        923
+      ],
+      "state": {
+        "screen": "03-6",
+        "time": 13020,
+        "running": false,
+        "ready": true,
+        "uploads": [
+          "01_앞부분 (IMG_0385).png",
+          "02_뒷부분 (IMG_0387).png"
+        ],
+        "detailsLocked": false,
+        "error": null
+      },
+      "card": {
+        "x": 710,
+        "y": 550.9931640625,
+        "w": 520,
+        "h": 219
+      },
+      "images": [
+        {
+          "src": "/assets/logo-tail.svg",
+          "loaded": true
+        },
+        {
+          "src": "/assets/statusbar.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/home.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/stamp.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/04_100대0상자_상자제거.png",
+          "loaded": true
+        },
+        {
+          "src": "/assets/speech-bubble.svg",
+          "loaded": true
+        }
+      ]
+    }
+  }
+}
