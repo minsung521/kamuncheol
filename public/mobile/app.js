@@ -31,7 +31,8 @@ FAULTS.forEach(({score,title,quote})=>{
   row.append(num,desc);els['fault-rows'].append(row);
 });
 const messageEls=[...els.chat.children], faultEls=[...els['fault-rows'].children];
-const reactionImages=D.reactions.map(r=>{const img=new Image();img.src=asset(r.file);img.alt='';img.hidden=true;els.reaction.append(img);return img;});
+// Only reactions with show:true are created (and preloaded).
+const reactionImages=D.reactions.map(r=>{if(!r.show)return null;const img=new Image();img.src=asset(r.file);img.alt='';img.hidden=true;els.reaction.append(img);return img;});
 Object.assign(els.stamp.style,{left:D.stamp.x+'px',top:D.stamp.y+'px',width:D.stamp.size+'px',height:D.stamp.size+'px'});
 
 // ---- fit the 390×750 canvas into the screen -----------------------------
@@ -107,10 +108,11 @@ function render() {
   faultEls.forEach((row,i)=>{row.style.opacity=i>count?'0':playing&&i===f.index+1?String(f.rowOpacity):'1';});
   renderChat(playing?f.index:3,playing?f.highlight:true,playing?f.scroll:1,revealed);
   setVisible(els.verdict,revealed);setVisible(els['verdict-slot'],!revealed);
-  setVisible(els.reaction,playing&&f.reactionOpacity>0);
-  if(playing) {
+  const showReaction=playing&&!!reactionImages[f.index]&&f.reactionOpacity>0;
+  setVisible(els.reaction,showReaction);
+  if(showReaction) {
     const r=D.reactions[f.index];
-    reactionImages.forEach((img,i)=>setVisible(img,i===f.index));
+    reactionImages.forEach((img,i)=>img&&setVisible(img,i===f.index));
     Object.assign(els.reaction.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',opacity:String(f.reactionOpacity),transform:`scale(${f.reactionPop})`});
     Object.assign(reactionImages[f.index].style,{width:r.imageW+'px',height:r.imageH+'px',transform:`rotate(${r.rotate}deg)`});
   }
@@ -218,7 +220,7 @@ function renderDeveloper() {
 const ready=(async()=>{
   try {
     await document.fonts.load('18px Jua');await document.fonts.ready;
-    const paths=[...new Set([...document.images].map(img=>img.getAttribute('src')).concat(D.reactions.map(r=>asset(r.file)),DEMO_FILES.map(asset)))].filter(Boolean);
+    const paths=[...new Set([...document.images].map(img=>img.getAttribute('src')).concat(D.reactions.filter(r=>r.show).map(r=>asset(r.file)),DEMO_FILES.map(asset)))].filter(Boolean);
     await Promise.all(paths.map(src=>{const img=new Image();img.src=src;return img.decode();}));
     state.ready=true;els.stage.classList.add('ready');els.stage.setAttribute('aria-busy','false');render();
   }catch(error){state.error=String(error);els.stage.classList.add('ready');notify('폰트 또는 이미지 로딩 실패. 새로고침해주세요.');document.getElementById('analyze').textContent='로딩 실패 · 새로고침';console.error(error);}

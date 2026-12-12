@@ -37,8 +37,8 @@ function inspect(screen) {
     c.querySelectorAll(textSel).forEach(t => { if (vis(t) && !inside(r(t), box)) problems.push(`${screen}: text "${t.textContent.trim()}" overflows ${containerSel}`); }); };
 
   let blocks = [];
-  if (screen === '00') blocks = named(['.upload-logo-row','.hero-explain','.upload-headline','.upload-card','#analyze','.hero-main','.hero-peek']);
-  if (screen === '02') blocks = named(['.analysis-logo-row','.analysis-speech','.progress-card','.analysis-hero']);
+  if (screen === '00') blocks = named(['.upload-logo-row','.upload-headline','.upload-card','#analyze']);
+  if (screen === '02') blocks = named(['.analysis-logo-row','.analysis-speech','.progress-card']);
   if (screen.startsWith('03') && screen !== '03-6') {
     blocks = named(['.result-logo-row','.case-header','#stamp','#ratio-card','.breakdown','.replay','#verdict','#verdict-slot']);
     const reaction = [...document.querySelectorAll('#reaction img')].find(vis);
@@ -59,9 +59,7 @@ function inspect(screen) {
     if (!inside(text, bubble)) problems.push(`${screen}: bubble text outside bubble`);
   }
   noOverlap(blocks);
-  allInside(blocks.filter(([s]) => !s.startsWith('.hero') && s !== '.analysis-hero'), safeBox, 'safe area');
-  // Decorative images may touch the safe edge but not leave the physical screen.
-  allInside(blocks.filter(([s]) => s.startsWith('.hero') || s === '.analysis-hero'), { x:0, y:0, r:fit.W, b:fit.H }, 'screen');
+  allInside(blocks, safeBox, 'safe area');
   for (const [c, t] of [['#ratio-card','p, .chip'],['.breakdown','p, .chip'],['#verdict','p, span'],['#verdict-slot','.chip'],['.upload-card','p, .chip, img, .add-tile'],['.progress-card','span'],['#analyze',':scope'],['#details',':scope'],['.analysis-speech',':scope']]) if (t !== ':scope') textInside(c, t);
   for (const s of ['#analyze','#details','.analysis-speech','.case-header h2','.verdict>p']) { const el = q(s); if (vis(el) && el.scrollWidth > el.clientWidth + 1) problems.push(`${screen}: ${s} text clipped`); }
   return problems;
@@ -100,6 +98,26 @@ for (const phone of PHONES) {
 test.describe('touch controls and URL parameters (393×852)', () => {
   test.use({ viewport:{ width:393, height:852 }, isMobile:true, hasTouch:true });
 
+  test('Han photos only as accents: 03-4 reaction and 03-6 verdict; removed ones are never loaded', async ({ page }) => {
+    const requested = [];
+    page.on('request', r => requested.push(decodeURIComponent(r.url())));
+    await open(page);
+    const HAN = /\/assets\/(02_주먹|04_|05_|07_|09_|10_|11_|12_|14_|15_)/;
+    const expected = { '00':[], '02':[], '03-1':[], '03-2':[], '03-3':[], '03-4':['09_'], '03-5':[], '03-6':['04_'] };
+    for (const [screen, want] of Object.entries(expected)) {
+      await page.evaluate(s => window.demo.jump(s), screen);
+      const shown = await page.evaluate(src => [...document.images].filter(i => i.getClientRects().length && !i.closest('[hidden]') && getComputedStyle(i).opacity !== '0' && new RegExp(src).test(i.src ? decodeURIComponent(i.src) : '')).map(i => decodeURIComponent(i.src).split('/assets/')[1].slice(0,3)), HAN.source);
+      expect(shown, screen).toEqual(want);
+    }
+    // Whole playback: reactions appear only during 03-4.
+    for (let t = 0; t <= 11520; t += 40) {
+      const st = await page.evaluate(t => { window.demo.seek(t); return { screen:window.demo.state.screen, reaction:!document.querySelector('#reaction').hidden }; }, t);
+      if (st.reaction) expect(st.screen, `reaction at ${t}ms`).toBe('03-4');
+    }
+    const loadedHan = [...new Set(requested.filter(u => HAN.test(u)).map(u => u.split('/assets/')[1].slice(0,3)))].sort();
+    expect(loadedHan).toEqual(['04_','09_']);
+  });
+
   test('nothing starts before fonts/images are ready; then one tap runs the whole sequence', async ({ page }) => {
     let release; const gate = new Promise(r => release = r);
     await page.route('**/assets/09_*', async route => { await gate; await route.continue(); });
@@ -113,8 +131,11 @@ test.describe('touch controls and URL parameters (393×852)', () => {
     await page.touchscreen.tap(200, 500);
     await expect(stage(page)).toHaveAttribute('data-screen', '02');
     await page.clock.runFor(1100); await expect(stage(page)).toHaveAttribute('data-screen', '03-1');
-    await page.clock.runFor(1000); await expect(page.locator('#reaction')).toBeVisible();
-    await page.clock.runFor(10000);
+    await page.clock.runFor(1000); await expect(page.locator('#reaction')).toBeHidden();
+    await expect(page.locator('.fault-row').nth(1)).toHaveCSS('opacity', '1');
+    await page.clock.runFor(5800); await expect(stage(page)).toHaveAttribute('data-screen', '03-4');
+    await expect(page.locator('#reaction')).toBeVisible();
+    await page.clock.runFor(4200);
     expect(await page.evaluate(() => window.demo.state)).toMatchObject({ screen:'03-6', running:false });
     expect(await page.evaluate(() => window.demo.state.time)).toBe(await page.evaluate(() => window.demo.endTime));
     // Taps in the middle of the final screen do nothing; the details button goes back to 03-5 and stays.

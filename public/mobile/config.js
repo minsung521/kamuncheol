@@ -16,13 +16,15 @@ export const MOBILE_DESIGN = Object.freeze({
   ratio: { x: 16, y: 92, w: 358, h: 144 },
   barInner: 326, barRevealed: 0.797,
   chat: { pad: 6, rowH: 36, viewportH: 108 },
-  // Reaction slots sit over the chat/verdict area (y ≥ 478) so fault rows stay clear.
-  // Box = layout slot; image rotates inside it (same model as the Mac DESIGN.reactions).
+  // Han Mun-cheol photos are used only as accents on mobile: the 03-4 reaction
+  // (climax of the fault rows) and the 03-6 verdict. Set show:true to bring a
+  // reaction back; its slot is already laid out over the chat/verdict area (y ≥ 478)
+  // so fault rows stay clear. Box = layout slot; image rotates inside it.
   reactions: [
-    { file:'12_어리둥절.png', x:118, y:494, w:262, h:236, imageW:246, imageH:216, rotate:-6 },
-    { file:'11_입벌리고경악.png', x:146, y:498, w:236, h:234, imageW:218, imageH:216, rotate:6 },
-    { file:'14_보이는만큼걱정가득.png', x:96, y:506, w:286, h:236, imageW:272, imageH:215, rotate:-5 },
-    { file:'09_백대빵아니라만대빵.png', x:8, y:540, w:374, h:186, imageW:356, imageH:157, rotate:4 },
+    { show:false, file:'12_어리둥절.png', x:118, y:494, w:262, h:236, imageW:246, imageH:216, rotate:-6 },
+    { show:false, file:'11_입벌리고경악.png', x:146, y:498, w:236, h:234, imageW:218, imageH:216, rotate:6 },
+    { show:false, file:'14_보이는만큼걱정가득.png', x:96, y:506, w:286, h:236, imageW:272, imageH:215, rotate:-5 },
+    { show:true, file:'09_백대빵아니라만대빵.png', x:8, y:540, w:374, h:186, imageW:356, imageH:157, rotate:4 },
   ],
   // stamp.png has an opaque #fee500 background, so it must sit on the yellow page, not a card.
   stamp: { x: 280, y: -3, size: 94 },
