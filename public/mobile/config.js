@@ -1,0 +1,38 @@
+// Mobile (iPhone portrait) settings. Scenario text/assets come from the Mac config;
+// only timing overrides and mobile coordinates live here.
+import { TIMING, DEMO_FILES, MESSAGES, FAULTS } from '../config.js';
+export { DEMO_FILES, MESSAGES, FAULTS };
+
+// Reuse the Mac timing. Only the analysis screen is shortened so the first fault
+// row + reaction land inside the first ~1.5 s after the tap (Mac 2500 → 1000).
+export const MOBILE_TIMING = Object.freeze({ ...TIMING, analysis: 1000 });
+
+// Design canvas: 390×750 CSS px. It is scaled uniformly to the viewport width and
+// centered in the area between the safe-area insets. In an iPhone home-screen app
+// (9:19.5, e.g. 393×852 with 59/34 insets) the scale is ≈1 and it fills the frame.
+export const MOBILE_DESIGN = Object.freeze({
+  width: 390, height: 750,
+  margin: 6, // design px kept between the safe area and the canvas
+  ratio: { x: 16, y: 92, w: 358, h: 144 },
+  barInner: 326, barRevealed: 0.797,
+  chat: { pad: 6, rowH: 36, viewportH: 108 },
+  // Reaction slots sit over the chat/verdict area (y ≥ 478) so fault rows stay clear.
+  // Box = layout slot; image rotates inside it (same model as the Mac DESIGN.reactions).
+  reactions: [
+    { file:'12_어리둥절.png', x:118, y:494, w:262, h:236, imageW:246, imageH:216, rotate:-6 },
+    { file:'11_입벌리고경악.png', x:146, y:498, w:236, h:234, imageW:218, imageH:216, rotate:6 },
+    { file:'14_보이는만큼걱정가득.png', x:96, y:506, w:286, h:236, imageW:272, imageH:215, rotate:-5 },
+    { file:'09_백대빵아니라만대빵.png', x:8, y:540, w:374, h:186, imageW:356, imageH:157, rotate:4 },
+  ],
+  // stamp.png has an opaque #fee500 background, so it must sit on the yellow page, not a card.
+  stamp: { x: 280, y: -3, size: 94 },
+  // Final (03-6). Han's bottom is anchored to the physical screen bottom; card and
+  // bubble are placed relative to Han (fractions of Han's box), like the Mac layout.
+  final: {
+    han: { x: -50, w: 340, h: 378 },        // 378×420 source, aspect kept
+    card: { x: 168, scale: 0.609, bottomOnHan: 0.814 }, // card sits on his holding hand
+    bubble: { x: 59, scale: 0.6794, tipOnHan: 0.02 },   // 471×258 bubble → 320 wide
+    hanTravel: 900,
+  },
+  cornerTap: { size: 80, taps: 3, windowMs: 1000 },
+});

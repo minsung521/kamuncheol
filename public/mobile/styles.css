@@ -1,0 +1,132 @@
+@font-face { font-family:Jua; src:url('/fonts/Jua-Regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:block }
+/* Tokens copied from the Mac styles.css (A mode). Mobile sizes are on the 390×750 canvas. */
+:root {
+  --bg:#fee500; --surface:#fffdf2; --ink:#141414; --sub:#6b6250; --accent:#e63312; --on-accent:#fff; --highlight:#141414; --on-highlight:#fee500; --line:#141414;
+  --radius-md:14px; --stroke-card:2.5px;
+  --shadow-hard:4px 4px 0 var(--line); --shadow-small:3px 3px 0 var(--line);
+  --chat-right:#7a40f2; --chat-left:#f0f0f5;
+  /* Area behind the iOS status bar (black-translucent → white text). Yellow keeps the frame full-bleed; ?band=ink makes it dark. */
+  --status-band:var(--bg);
+  --safe-top:0px;
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+html,body { margin:0; width:100%; height:100%; background:var(--bg); color:var(--ink); font-family:Jua,sans-serif; font-weight:400; overflow:hidden; overscroll-behavior:none }
+body { position:fixed; inset:0; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-text-size-adjust:100%; text-size-adjust:100% }
+p,h1,h2 { margin:0; font-weight:400 }
+button { font:inherit; color:inherit; padding:0; cursor:pointer }
+[hidden] { display:none!important }
+img { display:block; pointer-events:none; user-select:none; -webkit-user-drag:none }
+#safe-probe { position:fixed; visibility:hidden; pointer-events:none; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+#status-band { position:fixed; left:0; right:0; top:0; height:var(--safe-top); background:var(--status-band); z-index:0; pointer-events:none }
+
+#stage { position:absolute; left:0; top:0; width:390px; height:750px; transform-origin:0 0; visibility:hidden }
+#stage.ready { visibility:visible }
+section { position:absolute; inset:0 }
+#result-background { position:absolute; inset:0 }
+
+.card,.primary-button,.secondary-button { background:var(--surface); border:var(--stroke-card) solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-hard) }
+.chip { display:inline-flex; align-items:center; flex-shrink:0; height:24px; padding:2px 9px; border:2px solid var(--line); border-radius:999px; background:var(--highlight); color:var(--on-highlight); font-size:12px; line-height:16px; white-space:nowrap }
+.accent-chip { background:var(--accent); color:var(--on-accent) }
+.muted-chip { background:transparent; color:var(--sub); border-color:var(--sub) }
+.outline-chip { background:transparent; color:var(--on-accent); border-color:var(--on-accent) }
+.outline-dark-chip { background:transparent; color:var(--ink); border-color:var(--ink) }
+.muted { color:var(--sub) }
+
+/* Logo: Mac markup at 395×159, scaled by --k. */
+.logo { position:relative; width:calc(395px * var(--k)); height:calc(159px * var(--k)); flex-shrink:0 }
+.logo-inner { position:absolute; left:0; top:0; width:395px; height:159px; transform:scale(var(--k)); transform-origin:0 0 }
+.logo-pill { display:flex; align-items:baseline; gap:14px; height:129px; width:395px; padding:24px 34px 9px 38px; border-radius:999px; background:var(--highlight); color:var(--on-highlight); font-size:96px; line-height:96px; white-space:nowrap }
+.logo-pill>span { display:flex; align-items:baseline; gap:2px }
+.logo small { color:var(--surface); font-size:40px; line-height:40px }
+.logo-tail { position:absolute; left:62px; top:125px; width:46px; height:34px }
+.logo-row { position:absolute; display:flex; align-items:center; gap:8px; white-space:nowrap }
+
+/* 00 · start (2 demo DMs attached) */
+.hero { position:absolute; object-fit:contain }
+.upload-logo-row { left:20px; top:14px; align-items:flex-end }
+.dm-label { font-size:17px; line-height:20px; margin-bottom:22px }
+.hero-explain { left:294px; top:4px; width:80px; height:106px }
+.upload-headline { position:absolute; left:20px; top:112px; width:350px }
+.upload-headline h1 { font-size:28px; line-height:34px }
+.upload-headline p { color:var(--sub); font-size:15px; line-height:20px; margin-top:6px }
+.upload-card { position:absolute; left:20px; top:186px; width:350px; height:300px; padding:12px 14px }
+.thumbnails { position:absolute; left:14px; top:48px; display:flex; gap:10px; height:200px }
+.thumbnail { width:100px; height:200px; border:2px solid var(--line); border-radius:12px; object-fit:cover; object-position:top }
+.add-tile { display:flex; align-items:center; justify-content:center; text-align:center; width:100px; height:200px; border:2px dashed var(--sub); border-radius:12px; color:var(--sub); font-size:18px; line-height:23px }
+.upload-hint { position:absolute; left:14px; top:262px; font-size:13px; line-height:17px; color:var(--sub) }
+.primary-button { position:absolute; left:20px; top:502px; width:350px; height:64px; display:flex; justify-content:center; align-items:center; background:var(--accent); color:var(--on-accent); font-size:24px; line-height:30px }
+#stage:not(.ready) .primary-button { opacity:.35 }
+.hero-main { left:26px; top:584px; width:80px; height:170px }
+.hero-peek { left:236px; top:600px; width:150px; height:148px }
+
+/* 02 · analysis */
+.analysis-logo-row { left:0; right:0; top:48px; justify-content:center; font-size:15px; line-height:20px }
+.analysis-speech { position:absolute; left:50%; top:142px; transform:translateX(-50%); padding:10px 18px; font-size:22px; line-height:28px; white-space:nowrap }
+.progress-card { position:absolute; left:25px; top:212px; width:340px; padding:14px 16px 16px; display:flex; flex-direction:column; gap:10px }
+.progress-step { display:flex; align-items:center; justify-content:space-between; font-size:16px; line-height:21px }
+.progress-track { border:2px solid var(--line); border-radius:8px; overflow:hidden; height:20px; background:var(--surface) }
+#progress-fill { height:16px; width:0; background:var(--accent) }
+.analysis-hero { position:absolute; left:0; top:435px; width:390px; height:315px; object-fit:contain }
+
+/* 03 · result */
+.result-logo-row { left:16px; top:0; height:38px; font-size:13px; line-height:17px }
+.case-header { position:absolute; left:16px; top:44px }
+.case-header p { font-size:12px; line-height:15px; color:var(--sub) }
+.case-header h2 { font-size:21px; line-height:25px; margin-top:2px; white-space:nowrap }
+.ratio-card { position:absolute; left:16px; top:92px; width:358px; height:144px; padding:12px 14px; z-index:2; transform-origin:0 0; will-change:transform }
+.ratio-numbers { position:absolute; left:14px; top:44px; display:flex; align-items:flex-end; gap:10px; height:62px }
+.ratio-person>p:first-child { font-size:15px; line-height:18px; height:18px }
+.reporter-number { font-size:56px; line-height:44px; height:44px; color:var(--accent); transform-origin:center; min-width:32px }
+.ratio-colon { font-size:40px; line-height:36px; height:36px; width:12px }
+.other-person { color:var(--sub) }
+.other-number { font-size:40px; line-height:34px; height:34px; transform-origin:center; min-width:23px }
+.ratio-track { position:absolute; left:14px; top:112px; width:330px; height:20px; border:2px solid var(--line); border-radius:8px; overflow:hidden; display:flex; background:var(--surface) }
+#reporter-bar { height:16px; width:0; background:var(--accent); flex-shrink:0 }
+.other-bar { height:16px; flex:1; background:var(--bg) }
+
+.breakdown { position:absolute; left:16px; top:246px; width:358px; height:224px; padding:10px 14px }
+#fault-rows { position:absolute; left:14px; top:42px; width:330px }
+.fault-row { display:flex; gap:10px; height:32px; margin-bottom:3.5px }
+.fault-score { width:40px; flex-shrink:0; font-size:19px; line-height:24px; color:var(--accent) }
+.fault-row:first-child .fault-score { color:var(--ink) }
+.fault-row:nth-child(4) .fault-score { color:var(--sub) }
+.fault-description>p:first-child { font-size:14px; line-height:18px; white-space:nowrap }
+.fault-description>p:last-child { font-size:11.5px; line-height:14px; color:var(--sub); white-space:nowrap }
+
+.replay { position:absolute; left:16px; top:480px; width:358px; height:148px; overflow:hidden; padding:0 }
+.replay-header { position:absolute; left:12px; top:9px; display:flex; align-items:center; gap:6px; white-space:nowrap }
+.record-dot { width:9px; height:9px; border-radius:50%; background:var(--accent) }
+.replay-header strong { font-size:15px; line-height:19px; font-weight:400 }
+.replay-header small { font-size:11px; line-height:14px; color:var(--sub) }
+.chat-viewport { position:absolute; left:0; top:34px; width:353px; height:108px; overflow:hidden; border-top:1.5px solid #e4e0d4 }
+.chat { position:relative; width:353px; will-change:transform }
+.message { position:absolute; left:10px; width:333px; height:36px; display:flex; align-items:center; justify-content:flex-start }
+.message.right { justify-content:flex-end }
+.message-wrap { display:flex; align-items:center; gap:5px }
+.chat-bubble { padding:6px 12px; background:var(--chat-left); border-radius:15px; font-size:13px; line-height:17px; white-space:nowrap; flex-shrink:0 }
+.right .chat-bubble { background:var(--chat-right); color:white }
+.message.highlighted .chat-bubble { box-shadow:0 0 0 2.5px var(--accent) }
+.message-tag { padding:2px 7px; background:var(--accent); color:white; border-radius:999px; font-size:10.5px; line-height:14px; flex-shrink:0; order:1 }
+.right .message-tag { order:0 }
+
+.verdict-slot { position:absolute; left:16px; top:638px; width:358px; height:108px; padding:12px; display:flex; align-items:center; justify-content:center; gap:8px; background:transparent; border-style:dashed; box-shadow:none }
+.verdict { position:absolute; left:16px; top:638px; width:358px; height:108px; padding:10px 12px; background:var(--accent); color:white; display:flex; flex-direction:column; align-items:flex-start; gap:5px }
+.verdict-line { display:flex; align-items:center; gap:6px; font-size:17px; line-height:22px }
+.verdict>p { font-size:20px; line-height:24px; white-space:nowrap }
+#stamp { position:absolute; left:280px; top:-3px; width:94px; height:94px; transform-origin:center; z-index:3 }
+
+#reaction { position:absolute; display:flex; justify-content:center; align-items:center; z-index:4; pointer-events:none; transform-origin:center }
+#reaction img { object-fit:contain }
+/* Dim reaches past the canvas so it also covers the side/bottom margins and status band area. */
+#dim { position:absolute; left:-600px; top:-600px; right:-600px; bottom:-600px; z-index:5; background:rgba(0,0,0,.6); pointer-events:none }
+#final-han { position:absolute; object-fit:contain; z-index:6; will-change:transform }
+.ratio-card.foreground { z-index:7 }
+#final-bubble { position:absolute; width:471px; height:258px; z-index:8; transform-origin:0 0 }
+#final-bubble img { position:absolute; left:0; top:-1.5px; width:478.5px; height:263px }
+#final-bubble p { position:absolute; left:102px; top:32px; font-size:56px; line-height:61.6px; white-space:nowrap }
+#final-bubble p span { color:var(--accent) }
+.secondary-button { position:absolute; right:16px; top:12px; height:40px; padding:0 16px; font-size:15px; line-height:20px; white-space:nowrap; z-index:9; box-shadow:var(--shadow-small) }
+
+#developer { position:fixed; left:8px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:100; background:white; color:#141414; border:2px solid black; border-radius:8px; padding:8px 10px; font:12px/1.5 -apple-system,system-ui,sans-serif; box-shadow:2px 2px black; max-width:calc(100% - 16px); pointer-events:auto }
+#developer button { padding:3px 6px; margin:2px; font:12px -apple-system,system-ui,sans-serif; background:#fee500; border:1px solid black; border-radius:4px }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
