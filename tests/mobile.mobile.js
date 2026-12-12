@@ -45,7 +45,13 @@ function inspect(screen) {
     if (reaction) {
       const a = r(reaction);
       for (const s of ['#ratio-card','.breakdown','.case-header','.result-logo-row']) if (overlap(a, r(q(s)))) problems.push(`${screen}: reaction ∩ ${s}`);
-      if (!inside(a, safeBox)) problems.push(`${screen}: reaction cut off ${JSON.stringify(a)}`);
+      // The highlighted chat line (bubble + score tag) must stay readable.
+      document.querySelectorAll('.message.highlighted .chat-bubble, .message.highlighted .message-tag').forEach(el => { if (vis(el) && overlap(a, r(el))) problems.push(`${screen}: reaction covers highlighted line`); });
+      if (q('#reaction').dataset.anchor === 'bottom') {
+        // Stands on the physical screen bottom (its chest cut-off edge leaves the screen); top/left/right stay on screen.
+        if (a.x < -eps || a.r > fit.W + eps || a.y < fit.top) problems.push(`${screen}: reaction cut off ${JSON.stringify(a)}`);
+        if (a.b < fit.H - 1) problems.push(`${screen}: bottom-anchored reaction floats above the screen bottom`);
+      } else if (!inside(a, safeBox)) problems.push(`${screen}: reaction cut off ${JSON.stringify(a)}`);
     }
   }
   if (screen === '03-6') {
@@ -98,12 +104,12 @@ for (const phone of PHONES) {
 test.describe('touch controls and URL parameters (393×852)', () => {
   test.use({ viewport:{ width:393, height:852 }, isMobile:true, hasTouch:true });
 
-  test('Han photos only as accents: 03-4 reaction and 03-6 verdict; removed ones are never loaded', async ({ page }) => {
+  test('Han photos only as accents: 03-2 shocked face and 03-6 verdict; removed ones are never loaded', async ({ page }) => {
     const requested = [];
     page.on('request', r => requested.push(decodeURIComponent(r.url())));
     await open(page);
     const HAN = /\/assets\/(02_주먹|04_|05_|07_|09_|10_|11_|12_|14_|15_)/;
-    const expected = { '00':[], '02':[], '03-1':[], '03-2':[], '03-3':[], '03-4':['09_'], '03-5':[], '03-6':['04_'] };
+    const expected = { '00':[], '02':[], '03-1':[], '03-2':['11_'], '03-3':[], '03-4':[], '03-5':[], '03-6':['04_'] };
     for (const [screen, want] of Object.entries(expected)) {
       await page.evaluate(s => window.demo.jump(s), screen);
       const shown = await page.evaluate(src => [...document.images].filter(i => i.getClientRects().length && !i.closest('[hidden]') && getComputedStyle(i).opacity !== '0' && new RegExp(src).test(i.src ? decodeURIComponent(i.src) : '')).map(i => decodeURIComponent(i.src).split('/assets/')[1].slice(0,3)), HAN.source);
@@ -113,15 +119,15 @@ test.describe('touch controls and URL parameters (393×852)', () => {
     const end = await page.evaluate(() => window.demo.endTime);
     for (let t = 0; t <= end; t += 40) {
       const st = await page.evaluate(t => { window.demo.seek(t); return { screen:window.demo.state.screen, reaction:!document.querySelector('#reaction').hidden }; }, t);
-      if (st.reaction) expect(st.screen, `reaction at ${t}ms`).toBe('03-4');
+      if (st.reaction) expect(st.screen, `reaction at ${t}ms`).toBe('03-2');
     }
     const loadedHan = [...new Set(requested.filter(u => HAN.test(u)).map(u => u.split('/assets/')[1].slice(0,3)))].sort();
-    expect(loadedHan).toEqual(['04_','09_']);
+    expect(loadedHan).toEqual(['04_','11_']);
   });
 
   test('nothing starts before fonts/images are ready; then one tap runs the whole sequence', async ({ page }) => {
     let release; const gate = new Promise(r => release = r);
-    await page.route('**/assets/09_*', async route => { await gate; await route.continue(); });
+    await page.route('**/assets/11_*', async route => { await gate; await route.continue(); });
     await page.goto('/mobile.html', { waitUntil:'domcontentloaded' });
     await page.waitForFunction(() => window.demo);
     await page.touchscreen.tap(200, 500);
@@ -134,8 +140,10 @@ test.describe('touch controls and URL parameters (393×852)', () => {
     await page.clock.runFor(1300); await expect(stage(page)).toHaveAttribute('data-screen', '03-1');
     await page.clock.runFor(1000); await expect(page.locator('#reaction')).toBeHidden();
     await expect(page.locator('.fault-row').nth(1)).toHaveCSS('opacity', '1');
-    await page.clock.runFor(7200); await expect(stage(page)).toHaveAttribute('data-screen', '03-4'); // t≈9.5 s, reaction from 9.22 s
+    await page.clock.runFor(2200); await expect(stage(page)).toHaveAttribute('data-screen', '03-2'); // t≈4.5 s, reaction from 4.22 s
     await expect(page.locator('#reaction')).toBeVisible();
+    await page.clock.runFor(5000); await expect(stage(page)).toHaveAttribute('data-screen', '03-4');
+    await expect(page.locator('#reaction')).toBeHidden();
     await page.clock.runFor(6000);
     expect(await page.evaluate(() => window.demo.state)).toMatchObject({ screen:'03-6', running:false });
     expect(await page.evaluate(() => window.demo.state.time)).toBe(await page.evaluate(() => window.demo.endTime));

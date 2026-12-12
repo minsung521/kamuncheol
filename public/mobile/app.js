@@ -86,6 +86,12 @@ function finalGeometry() {
   };
 }
 
+function reactionBox(r) {
+  if(r.anchor!=='bottom') return r;
+  const bottom=D.height+fitInfo.bleed, h=Math.min(r.maxH,bottom-r.minTop), w=h*r.aspect;
+  return {...r,x:D.width-r.right-w,y:bottom-h,w,h,imageW:w,imageH:h};
+}
+
 function render() {
   const start=state.mode==='start';
   const f=start?null:frameAt(state.time);
@@ -111,9 +117,12 @@ function render() {
   const showReaction=playing&&!!reactionImages[f.index]&&f.reactionOpacity>0;
   setVisible(els.reaction,showReaction);
   if(showReaction) {
-    const r=D.reactions[f.index];
+    const r=reactionBox(D.reactions[f.index]);
     reactionImages.forEach((img,i)=>img&&setVisible(img,i===f.index));
-    Object.assign(els.reaction.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',opacity:String(f.reactionOpacity),transform:`scale(${f.reactionPop})`});
+    // Bottom-anchored reactions rise from the screen edge; others pop in place.
+    const enter=r.anchor==='bottom'?`translateY(${(1-(f.reactionPop-.9)/.1)*r.h*.35}px)`:`scale(${f.reactionPop})`;
+    els.reaction.dataset.anchor=r.anchor||'';
+    Object.assign(els.reaction.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',opacity:String(f.reactionOpacity),transform:enter,transformOrigin:r.anchor==='bottom'?'50% 100%':'center'});
     Object.assign(reactionImages[f.index].style,{width:r.imageW+'px',height:r.imageH+'px',transform:`rotate(${r.rotate}deg)`});
   }
   setVisible(els.stamp,revealed);
