@@ -60,7 +60,10 @@ section { position:absolute; inset:0 }
 .analysis-speech { position:absolute; left:50%; top:318px; transform:translateX(-50%); padding:10px 18px; font-size:22px; line-height:28px; white-space:nowrap }
 .progress-card { position:absolute; left:25px; top:398px; width:340px; padding:14px 16px 16px; display:flex; flex-direction:column; gap:10px }
 .progress-step { display:flex; align-items:center; justify-content:space-between; font-size:16px; line-height:21px }
-.progress-track { border:2px solid var(--line); border-radius:8px; overflow:hidden; height:20px; background:var(--surface) }
+.progress-step .chip { transform-origin:center }
+.progress-row { display:flex; align-items:center; gap:10px }
+.progress-track { flex:1; border:2px solid var(--line); border-radius:8px; overflow:hidden; height:20px; background:var(--surface) }
+#progress-percent { width:44px; text-align:right; font-size:17px; line-height:21px; font-variant-numeric:tabular-nums }
 #progress-fill { height:16px; width:0; background:var(--accent) }
 
 /* 03 · result */
@@ -79,7 +82,8 @@ section { position:absolute; inset:0 }
 #reporter-bar { height:16px; width:0; background:var(--accent); flex-shrink:0 }
 .other-bar { height:16px; flex:1; background:var(--bg) }
 
-.breakdown { position:absolute; left:16px; top:246px; width:358px; height:224px; padding:10px 14px }
+/* 사건 재연 is the big card; it shrinks at the verdict (03-5/03-6) to make room for it. */
+.breakdown { position:absolute; left:16px; top:518px; width:358px; height:228px; padding:10px 14px }
 #fault-rows { position:absolute; left:14px; top:42px; width:330px }
 .fault-row { display:flex; gap:10px; height:32px; margin-bottom:3.5px }
 .fault-score { width:40px; flex-shrink:0; font-size:19px; line-height:24px; color:var(--accent) }
@@ -88,12 +92,14 @@ section { position:absolute; inset:0 }
 .fault-description>p:first-child { font-size:14px; line-height:18px; white-space:nowrap }
 .fault-description>p:last-child { font-size:11.5px; line-height:14px; color:var(--sub); white-space:nowrap }
 
-.replay { position:absolute; left:16px; top:480px; width:358px; height:148px; overflow:hidden; padding:0 }
+.replay { position:absolute; left:16px; top:246px; width:358px; height:262px; overflow:hidden; padding:0 }
+.replay.revealed { height:150px }
 .replay-header { position:absolute; left:12px; top:9px; display:flex; align-items:center; gap:6px; white-space:nowrap }
 .record-dot { width:9px; height:9px; border-radius:50%; background:var(--accent) }
 .replay-header strong { font-size:15px; line-height:19px; font-weight:400 }
 .replay-header small { font-size:11px; line-height:14px; color:var(--sub) }
-.chat-viewport { position:absolute; left:0; top:34px; width:353px; height:108px; overflow:hidden; border-top:1.5px solid #e4e0d4 }
+.chat-viewport { position:absolute; left:0; top:34px; width:353px; height:222px; overflow:hidden; border-top:1.5px solid #e4e0d4 }
+.replay.revealed .chat-viewport { height:110px }
 .chat { position:relative; width:353px; will-change:transform }
 .message { position:absolute; left:10px; width:333px; height:36px; display:flex; align-items:center; justify-content:flex-start }
 .message.right { justify-content:flex-end }
@@ -104,8 +110,7 @@ section { position:absolute; inset:0 }
 .message-tag { padding:2px 7px; background:var(--accent); color:white; border-radius:999px; font-size:10.5px; line-height:14px; flex-shrink:0; order:1 }
 .right .message-tag { order:0 }
 
-.verdict-slot { position:absolute; left:16px; top:638px; width:358px; height:108px; padding:12px; display:flex; align-items:center; justify-content:center; gap:8px; background:transparent; border-style:dashed; box-shadow:none }
-.verdict { position:absolute; left:16px; top:638px; width:358px; height:108px; padding:10px 12px; background:var(--accent); color:white; display:flex; flex-direction:column; align-items:flex-start; gap:5px }
+.verdict { position:absolute; left:16px; top:404px; width:358px; height:104px; padding:10px 12px; background:var(--accent); color:white; display:flex; flex-direction:column; align-items:flex-start; gap:5px }
 .verdict-line { display:flex; align-items:center; gap:6px; font-size:17px; line-height:22px }
 .verdict>p { font-size:20px; line-height:24px; white-space:nowrap }
 #stamp { position:absolute; left:280px; top:-3px; width:94px; height:94px; transform-origin:center; z-index:3 }

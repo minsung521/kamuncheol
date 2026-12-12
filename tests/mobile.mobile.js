@@ -40,11 +40,25 @@ function inspect(screen) {
   if (screen === '00') blocks = named(['.upload-logo-row','.upload-headline','.upload-card','#analyze']);
   if (screen === '02') blocks = named(['.analysis-logo-row','.analysis-speech','.progress-card']);
   if (screen.startsWith('03') && screen !== '03-6') {
-    blocks = named(['.result-logo-row','.case-header','#stamp','#ratio-card','.breakdown','.replay','#verdict','#verdict-slot']);
+    blocks = named(['.result-logo-row','.case-header','#stamp','#ratio-card','.replay','.breakdown','#verdict']);
     const reaction = [...document.querySelectorAll('#reaction img')].find(vis);
     if (reaction) {
       const a = r(reaction);
-      for (const s of ['#ratio-card','.breakdown','.case-header','.result-logo-row']) if (overlap(a, r(q(s)))) problems.push(`${screen}: reaction ∩ ${s}`);
+      // The face may cover the breakdown (it stands on the screen bottom), but never the ratio
+      // card, the header, or the highlighted line (bubble + tag) it reacts to.
+      for (const s of ['#ratio-card','.case-header','.result-logo-row']) if (overlap(a, r(q(s)))) problems.push(`${screen}: reaction ∩ ${s}`);
+      // Exact test against the rotated image (its bounding box is bigger than the photo).
+      const angle = (getComputedStyle(reaction).transform.match(/matrix\(([^,]+),\s*([^,]+)/) || []).slice(1).map(Number);
+      const rot = angle.length ? Math.atan2(angle[1], angle[0]) : 0, cx = (a.x + a.r) / 2, cy = (a.y + a.b) / 2;
+      const scale = a.w / (reaction.offsetWidth * Math.abs(Math.cos(rot)) + reaction.offsetHeight * Math.abs(Math.sin(rot)));
+      const hw = reaction.offsetWidth * scale / 2, hh = reaction.offsetHeight * scale / 2;
+      const poly = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x, y]) => [cx + x*Math.cos(rot) - y*Math.sin(rot), cy + x*Math.sin(rot) + y*Math.cos(rot)]);
+      const rectPoly = b => [[b.x,b.y],[b.r,b.y],[b.r,b.b],[b.x,b.b]];
+      const sat = (p1, p2) => [p1, p2].every(P => P.every((p, i) => { const n = P[(i+1)%4], ax = [-(n[1]-p[1]), n[0]-p[0]];
+        const proj = Q => Q.map(([x, y]) => x*ax[0] + y*ax[1]); const A = proj(p1), B = proj(p2);
+        return Math.min(Math.max(...A), Math.max(...B)) - Math.max(Math.min(...A), Math.min(...B)) > eps; }));
+      document.querySelectorAll('.message.highlighted .chat-bubble, .message.highlighted .message-tag').forEach(el => {
+        if (vis(el) && sat(poly, rectPoly(r(el)))) problems.push(`${screen}: reaction covers the highlighted line "${el.textContent}"`); });
       if (q('#reaction').dataset.anchor === 'bottom') {
         // Stands on the physical screen bottom (its chest cut-off edge leaves the screen); top/left/right stay on screen.
         if (a.x < -eps || a.r > fit.W + eps || a.y < fit.top) problems.push(`${screen}: reaction cut off ${JSON.stringify(a)}`);
@@ -53,7 +67,9 @@ function inspect(screen) {
     }
   }
   if (screen === '03-6') {
-    blocks = named(['#final-bubble img','#ratio-card','#details']);
+    // The enlarged ratio card may run off the right edge; its numbers must stay on screen.
+    noOverlap(named(['#final-bubble img','#ratio-card','#details']));
+    blocks = named(['#final-bubble img','#details','#reporter-number','.ratio-colon','#other-number','#ratio-card .chip']);
     const han = r(q('#final-han'));
     // Han may bleed off the left/bottom edge (sleeve/waist) but his face must be on screen.
     if (han.x + 0.17*han.w < 0) problems.push(`${screen}: Han face cut`);
@@ -64,7 +80,7 @@ function inspect(screen) {
   }
   noOverlap(blocks);
   allInside(blocks, safeBox, 'safe area');
-  for (const [c, t] of [['#ratio-card','p, .chip'],['.breakdown','p, .chip'],['#verdict','p, span'],['#verdict-slot','.chip'],['.upload-card','p, .chip, img, .add-tile'],['.progress-card','span'],['#analyze',':scope'],['#details',':scope'],['.analysis-speech',':scope']]) if (t !== ':scope') textInside(c, t);
+  for (const [c, t] of [['#ratio-card','p, .chip'],['.breakdown','p, .chip'],['#verdict','p, span'],['.replay','.replay-header'],['.upload-card','p, .chip, img, .add-tile'],['.progress-card','span'],['#analyze',':scope'],['#details',':scope'],['.analysis-speech',':scope']]) if (t !== ':scope') textInside(c, t);
   for (const s of ['#analyze','#details','.analysis-speech','.case-header h2','.verdict>p']) { const el = q(s); if (vis(el) && el.scrollWidth > el.clientWidth + 1) problems.push(`${screen}: ${s} text clipped`); }
   return problems;
 }
@@ -102,12 +118,12 @@ for (const phone of PHONES) {
 test.describe('touch controls and URL parameters (393×852)', () => {
   test.use({ viewport:{ width:393, height:852 }, isMobile:true, hasTouch:true });
 
-  test('Han photos only as accents: big 03-2 shocked face and 03-6 verdict; removed ones are never loaded', async ({ page }) => {
+  test('Han photos only as accents: big 03-4 shocked face and 03-6 verdict; removed ones are never loaded', async ({ page }) => {
     const requested = [];
     page.on('request', r => requested.push(decodeURIComponent(r.url())));
     await open(page);
     const HAN = /\/assets\/(02_주먹|04_|05_|07_|09_|10_|11_|12_|14_|15_)/;
-    const expected = { '00':[], '02':[], '03-1':[], '03-2':['11_'], '03-3':[], '03-4':[], '03-5':[], '03-6':['04_'] };
+    const expected = { '00':[], '02':[], '03-1':[], '03-2':[], '03-3':[], '03-4':['11_'], '03-5':[], '03-6':['04_'] };
     for (const [screen, want] of Object.entries(expected)) {
       await page.evaluate(s => window.demo.jump(s), screen);
       const shown = await page.evaluate(src => [...document.images].filter(i => i.getClientRects().length && !i.closest('[hidden]') && getComputedStyle(i).opacity !== '0' && new RegExp(src).test(i.src ? decodeURIComponent(i.src) : '')).map(i => decodeURIComponent(i.src).split('/assets/')[1].slice(0,3)), HAN.source);
@@ -117,10 +133,10 @@ test.describe('touch controls and URL parameters (393×852)', () => {
     const end = await page.evaluate(() => window.demo.endTime);
     for (let t = 0; t <= end; t += 40) {
       const st = await page.evaluate(t => { window.demo.seek(t); return { screen:window.demo.state.screen, reaction:!document.querySelector('#reaction').hidden }; }, t);
-      if (st.reaction) expect(st.screen, `reaction at ${t}ms`).toBe('03-2');
+      if (st.reaction) expect(st.screen, `reaction at ${t}ms`).toBe('03-4');
     }
     // The shocked face is big: at least 70% of the screen width, standing on the screen bottom.
-    await page.evaluate(s => window.demo.jump(s), '03-2');
+    await page.evaluate(s => window.demo.jump(s), '03-4');
     const face = await page.locator('#reaction img:not([hidden])').boundingBox();
     expect(face.width).toBeGreaterThan(393 * 0.7);
     const loadedHan = [...new Set(requested.filter(u => HAN.test(u)).map(u => u.split('/assets/')[1].slice(0,3)))].sort();
@@ -139,13 +155,13 @@ test.describe('touch controls and URL parameters (393×852)', () => {
     await page.clock.install();
     await page.touchscreen.tap(200, 500);
     await expect(stage(page)).toHaveAttribute('data-screen', '02');
-    await page.clock.runFor(1300); await expect(stage(page)).toHaveAttribute('data-screen', '03-1');
+    await page.clock.runFor(2500); await expect(stage(page)).toHaveAttribute('data-screen', '03-1');
     await page.clock.runFor(1000); await expect(page.locator('#reaction')).toBeHidden();
     await expect(page.locator('.fault-row').nth(1)).toHaveCSS('opacity', '1');
-    await page.clock.runFor(2200); await expect(stage(page)).toHaveAttribute('data-screen', '03-2'); // t≈4.5 s, reaction from 4.22 s
-    await expect(page.locator('#reaction')).toBeVisible();
-    await page.clock.runFor(5000); await expect(stage(page)).toHaveAttribute('data-screen', '03-4');
+    await page.clock.runFor(2200); await expect(stage(page)).toHaveAttribute('data-screen', '03-2'); // t≈5.7 s
     await expect(page.locator('#reaction')).toBeHidden();
+    await page.clock.runFor(5300); await expect(stage(page)).toHaveAttribute('data-screen', '03-4'); // t≈11.0 s, face 10.62–12.32 s
+    await expect(page.locator('#reaction')).toBeVisible();
     await page.clock.runFor(6000);
     expect(await page.evaluate(() => window.demo.state)).toMatchObject({ screen:'03-6', running:false });
     expect(await page.evaluate(() => window.demo.state.time)).toBe(await page.evaluate(() => window.demo.endTime));
@@ -159,7 +175,7 @@ test.describe('touch controls and URL parameters (393×852)', () => {
 
   test('hidden reset: three taps in the top-left corner → 00 at any moment; two taps do not', async ({ page }) => {
     await page.clock.install(); await open(page);
-    for (const t of [500, 1600, 5200, 9700, 12900, 14400]) {
+    for (const t of [500, 1600, 2700, 5200, 11000, 13200, 15600]) {
       await page.evaluate(t => { window.demo.seek(t); window.demo.resume(); }, t);
       await page.clock.runFor(30);
       await page.touchscreen.tap(20, 20); await page.touchscreen.tap(20, 20);
@@ -178,7 +194,28 @@ test.describe('touch controls and URL parameters (393×852)', () => {
     await page.clock.install(); await open(page, '?autoplay=1');
     await page.clock.runFor(900); expect(await page.evaluate(() => window.demo.state)).toMatchObject({ screen:'00', running:false });
     await page.clock.runFor(200); expect(await page.evaluate(() => window.demo.state)).toMatchObject({ screen:'02', running:true });
-    await page.clock.runFor(15500); expect(await page.evaluate(() => window.demo.state.screen)).toBe('03-6');
+    await page.clock.runFor(17000); expect(await page.evaluate(() => window.demo.state.screen)).toBe('03-6');
+  });
+
+  test('02 analysis: the three steps flip 대기 → 진행 중 → 완료 one by one, and the bar stalls mid-way', async ({ page }) => {
+    await open(page);
+    const A = await page.evaluate(() => window.demo.timing.analysis);
+    const at = frac => page.evaluate(t => { window.demo.seek(t); return { screen:window.demo.state.screen,
+      chips:[...document.querySelectorAll('.progress-step .chip')].map(c => c.textContent),
+      fill:document.querySelector('#progress-fill').getBoundingClientRect().width,
+      percent:document.querySelector('#progress-percent').textContent }; }, frac * A);
+    const s0 = await at(0.1), s1 = await at(0.5), s2 = await at(0.85), s3 = await at(0.97);
+    for (const s of [s0, s1, s2, s3]) expect(s.screen).toBe('02');
+    expect(s0.chips).toEqual(['진행 중','대기','대기']);
+    expect(s1.chips).toEqual(['완료','진행 중','대기']);
+    expect(s2.chips).toEqual(['완료','완료','진행 중']);
+    expect(s3.chips).toEqual(['완료','완료','완료']);
+    expect(s3.percent).toBe('100%');
+    // Stall: from 30% to 45% of the analysis the bar barely moves (vs. a big jump right after).
+    const a = await at(0.30), b = await at(0.45), c = await at(0.60);
+    expect(b.fill - a.fill).toBeLessThan(5);
+    expect(c.fill - b.fill).toBeGreaterThan(40);
+    expect(a.percent).toBe('34%');
   });
 
   test('?screen=03-5 opens a frozen still; taps do not start anything', async ({ page }) => {

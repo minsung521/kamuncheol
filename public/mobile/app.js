@@ -3,7 +3,7 @@ import { createTimeline, clamp } from './timeline.js';
 
 const { frameAt, SCREEN_TIMES, endTime } = createTimeline(T);
 const $ = id => document.getElementById(id);
-const els=Object.fromEntries(['stage','upload','analysis','result','result-background','chat','fault-rows','verdict','verdict-slot','stamp','reaction','dim','final-han','ratio-card','reporter-number','other-number','reporter-bar','final-bubble','details','progress-fill','developer','thumbnails','safe-probe','status-message'].map(id=>[id,$(id)]));
+const els=Object.fromEntries(['stage','upload','analysis','result','result-background','replay','chat','fault-rows','verdict','stamp','reaction','dim','final-han','ratio-card','reporter-number','other-number','reporter-bar','final-bubble','details','progress-fill','progress-percent','developer','thumbnails','safe-probe','status-message'].map(id=>[id,$(id)]));
 const asset = file => '/assets/'+encodeURIComponent(file);
 const params=new URLSearchParams(location.search);
 const screens=['00','02','03-1','03-2','03-3','03-4','03-5','03-6'];
@@ -31,6 +31,7 @@ FAULTS.forEach(({score,title,quote})=>{
   row.append(num,desc);els['fault-rows'].append(row);
 });
 const messageEls=[...els.chat.children], faultEls=[...els['fault-rows'].children];
+const stepEls=[...document.querySelectorAll('.progress-step')].map(row=>({row,label:row.firstElementChild,chip:row.lastElementChild}));
 // Only reactions with show:true are created (and preloaded).
 const reactionImages=D.reactions.map(r=>{if(!r.show)return null;const img=new Image();img.src=asset(r.file);img.alt='';img.hidden=true;els.reaction.append(img);return img;});
 Object.assign(els.stamp.style,{left:D.stamp.x+'px',top:D.stamp.y+'px',width:D.stamp.size+'px',height:D.stamp.size+'px'});
@@ -63,7 +64,7 @@ window.visualViewport?.addEventListener('resize',fit);
 function setVisible(el,visible) { el.hidden=!visible; }
 function notify(text) { els['status-message'].textContent=text; }
 function currentScreen() { return state.mode==='start'?'00':frameAt(state.time).screen; }
-const chatOffset=target=>Math.max(0,D.chat.pad*2+(target+1)*D.chat.rowH-D.chat.viewportH);
+const chatOffset=(target,viewportH=D.chat.viewportH)=>Math.max(0,D.chat.pad*2+(target+1)*D.chat.rowH-viewportH);
 
 function renderChat(index,highlight,scroll,revealed=false) {
   const target=FAULTS[index+1].target, prev=index>0?FAULTS[index].target:target;
@@ -74,7 +75,8 @@ function renderChat(index,highlight,scroll,revealed=false) {
     const tag=row.querySelector('.message-tag'); tag.hidden=!active;
     tag.textContent=revealed?'결정적 장면':FAULTS[index+1].score;
   });
-  const offset=chatOffset(prev)+(chatOffset(target)-chatOffset(prev))*scroll;
+  const viewportH=revealed?D.chat.revealedViewportH:D.chat.viewportH;
+  const offset=chatOffset(prev,viewportH)+(chatOffset(target,viewportH)-chatOffset(prev,viewportH))*scroll;
   els.chat.style.transform=`translateY(${-offset}px)`;
 }
 function finalGeometry() {
@@ -84,6 +86,30 @@ function finalGeometry() {
     card:{x:F.card.x,y:hanTop+F.card.bottomOnHan*F.han.h-D.ratio.h*F.card.scale,s:F.card.scale},
     bubble:{x:F.bubble.x,y:hanTop+F.bubble.tipOnHan*F.han.h-255*F.bubble.scale,s:F.bubble.scale},
   };
+}
+
+// 02 analysis: x = linear time fraction → bar progress (with stalls) and step states.
+function analysisProgress(x) {
+  const c=D.analysis.curve;
+  for(let i=1;i<c.length;i++) if(x<=c[i][0]) return c[i-1][1]+(c[i][1]-c[i-1][1])*clamp((x-c[i-1][0])/(c[i][0]-c[i-1][0]));
+  return 1;
+}
+const CHIP={wait:['대기','chip muted-chip'],active:['진행 중','chip accent-chip'],done:['완료','chip']};
+function renderAnalysis(x) {
+  const A=D.analysis, progress=analysisProgress(x), pct=Math.round(progress*100);
+  els['progress-fill'].style.width=(progress*100)+'%';
+  els['progress-percent'].textContent=pct+'%';
+  document.querySelector('[role=progressbar]').setAttribute('aria-valuenow',pct);
+  stepEls.forEach(({row,label,chip},i)=>{
+    const from=i?A.stepsDone[i-1]:0, done=A.stepsDone[i];
+    const s=x>=done?'done':x>=from?'active':'wait';
+    // Chip pops when its state flips (measured on the virtual clock, so stills are stable).
+    const since=(x-(s==='done'?done:s==='active'?from:0))*T.analysis;
+    const pop=s==='wait'?0:1-clamp(since/A.chipPop.ms);
+    label.textContent=A.steps[i][s];chip.textContent=CHIP[s][0];chip.className=CHIP[s][1];
+    row.classList.toggle('muted',s==='wait');
+    chip.style.transform=pop>0?`scale(${1+(A.chipPop.from-1)*pop})`:'none';
+  });
 }
 
 function reactionBox(r) {
@@ -115,12 +141,12 @@ function render() {
   els.stage.dataset.screen=currentScreen();els.stage.dataset.paused=String(!state.running);
   if(start) return renderDeveloper();
   if(f.screen==='02') {
-    els['progress-fill'].style.width=(f.progress*100)+'%';
-    document.querySelector('[role=progressbar]').setAttribute('aria-valuenow',Math.round(f.progress*100));
+    renderAnalysis(f.progress);
     return renderDeveloper();
   }
   const playing=f.index!==undefined, final=f.screen==='03-6', revealed=!playing;
   els['ratio-card'].classList.toggle('revealed',revealed);
+  els.replay.classList.toggle('revealed',revealed);
   els['ratio-card'].classList.toggle('foreground',final);
   els['reporter-number'].textContent=revealed?'80':'?';els['other-number'].textContent=revealed?'20':'?';
   els['reporter-number'].style.transform=playing?`scale(${1+.14*Math.sin(f.jitter)})`:'none';
@@ -129,7 +155,7 @@ function render() {
   const count=playing?f.rowCount:4;
   faultEls.forEach((row,i)=>{row.style.opacity=i>count?'0':playing&&i===f.index+1?String(f.rowOpacity):'1';});
   renderChat(playing?f.index:3,playing?f.highlight:true,playing?f.scroll:1,revealed);
-  setVisible(els.verdict,revealed);setVisible(els['verdict-slot'],!revealed);
+  setVisible(els.verdict,revealed);
   const showReaction=playing&&!!reactionImages[f.index]&&f.reactionOpacity>0;
   setVisible(els.reaction,showReaction);
   let shake=[0,0];
@@ -182,7 +208,7 @@ function reset() {
   stop();state.generation++;state.mode='start';state.time=0;state.detailsLocked=false;
   // Render zeroed playback once so hidden overlays/highlights are cleared too.
   state.mode='playback';state.time=T.analysis;render();state.time=0;
-  els['progress-fill'].style.width='0%';state.mode='start';render();notify('초기화 완료');
+  renderAnalysis(0);state.mode='start';render();notify('초기화 완료');
 }
 function start() {
   if(!state.ready||state.mode!=='start')return;

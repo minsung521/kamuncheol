@@ -12,11 +12,11 @@ test('factory reproduces the Mac timeline exactly with Mac TIMING', () => {
   for (let ms = 0; ms <= mac.endTime + 500; ms += 37) assert.deepEqual(t.frameAt(ms), mac.frameAt(ms));
 });
 
-test('mobile timing: documented overrides, 15.02 s to final landing, first row inside 3 s', () => {
+test('mobile timing: documented overrides, 16.22 s to final landing, first row inside 3 s', () => {
   const changed = Object.keys(TIMING).filter(k => JSON.stringify(TIMING[k]) !== JSON.stringify(MOBILE_TIMING[k]));
   assert.deepEqual(changed.sort(), ['analysis','cardMove','faultStages','finalWait','hanRise','reactionAfterRow','reactionEnter','reactionHold']);
   const t = createTimeline(MOBILE_TIMING);
-  assert.equal(t.endTime, 15020);
+  assert.equal(t.endTime, 16220);
   // First new fault row is fully visible before 3 s.
   const firstRow = [...Array(3000).keys()].find(ms => t.frameAt(ms).screen === '03-1' && t.frameAt(ms).rowOpacity === 1);
   assert.ok(firstRow < 3000, `first row at ${firstRow}ms`);
