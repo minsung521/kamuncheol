@@ -67,7 +67,7 @@
     "03-1": {
       "state": {
         "screen": "03-1",
-        "time": 2100,
+        "time": 2320,
         "running": false,
         "ready": true,
         "detailsLocked": false,
@@ -93,7 +93,7 @@
     "03-2": {
       "state": {
         "screen": "03-2",
-        "time": 4600,
+        "time": 4820,
         "running": false,
         "ready": true,
         "detailsLocked": false,
@@ -110,16 +110,16 @@
         "bleed": 40.16064257028113
       },
       "card": {
-        "x": 18.215999603271484,
-        "y": 156.63198852539062,
+        "x": 20.2286434173584,
+        "y": 158.02639770507812,
         "w": 356.5679931640625,
-        "h": 143.42401123046875
+        "h": 143.42398071289062
       }
     },
     "03-3": {
       "state": {
         "screen": "03-3",
-        "time": 7100,
+        "time": 7320,
         "running": false,
         "ready": true,
         "detailsLocked": false,
@@ -145,7 +145,7 @@
     "03-4": {
       "state": {
         "screen": "03-4",
-        "time": 9600,
+        "time": 9820,
         "running": false,
         "ready": true,
         "detailsLocked": false,

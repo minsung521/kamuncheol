@@ -5,14 +5,16 @@ export { DEMO_FILES, MESSAGES, FAULTS };
 
 // Mac timing with mobile overrides: a short analysis so the first fault row lands
 // ~1.6 s after the tap, then more time on every screen to read it (12/12 feedback).
-//   analysis 2500→1200 · each fault stage 2000→2500 · 03-2 reaction hold 1000→1500
+//   analysis 2500→1200 · each fault stage 2000→2500
+//   03-2 reaction: after row 100→300, enter 180→200, hold 1000→1200
 //   03-5 wait before the dim 400→1500 · Han rise 550→650 · card move 650→750
 // Tap → final landing: 15.02 s (Mac 13.02 s).
 export const MOBILE_TIMING = Object.freeze({
   ...TIMING,
   analysis: 1200,
   faultStages: Object.freeze([2500, 2500, 2500, 2500]),
-  reactionHold: 1500,
+  // 03-2: highlighted line visible ~0.4 s, then the face slams in and holds 1.2 s.
+  reactionAfterRow: 300, reactionEnter: 200, reactionHold: 1200,
   finalWait: 1500,
   hanRise: 650,
   cardMove: 750,
@@ -32,10 +34,12 @@ export const MOBILE_DESIGN = Object.freeze({
   // bring another reaction back; its slot is already laid out over the chat/verdict
   // area (y ≥ 478) so fault rows stay clear. Box = layout slot; image rotates inside it.
   // anchor:'bottom' → the image stands on the physical screen bottom (like Han in
-  // 03-6), its top never above minTop so the highlighted chat line stays visible.
+  // 03-6), its top never above minTop (keeps the fault rows clear). slam → drops in
+  // at `from`× size, overshoots and lands, then shakes the screen `shake` px for shakeMs.
   reactions: [
     { show:false, file:'12_어리둥절.png', x:118, y:494, w:262, h:236, imageW:246, imageH:216, rotate:-6 },
-    { show:true, file:'11_입벌리고경악.png', anchor:'bottom', right:14, minTop:634, maxH:190, aspect:266/264, rotate:4 },
+    { show:true, file:'11_입벌리고경악.png', anchor:'bottom', centerX:195, minTop:492, maxH:310, aspect:266/264, rotate:-4,
+      slam:{ from:1.45, shake:7, shakeMs:300 } },
     { show:false, file:'14_보이는만큼걱정가득.png', x:96, y:506, w:286, h:236, imageW:272, imageH:215, rotate:-5 },
     { show:false, file:'09_백대빵아니라만대빵.png', x:8, y:540, w:374, h:186, imageW:356, imageH:157, rotate:4 },
   ],

@@ -14,7 +14,7 @@ test('factory reproduces the Mac timeline exactly with Mac TIMING', () => {
 
 test('mobile timing: documented overrides, 15.02 s to final landing, first row inside 3 s', () => {
   const changed = Object.keys(TIMING).filter(k => JSON.stringify(TIMING[k]) !== JSON.stringify(MOBILE_TIMING[k]));
-  assert.deepEqual(changed.sort(), ['analysis','cardMove','faultStages','finalWait','hanRise','reactionHold']);
+  assert.deepEqual(changed.sort(), ['analysis','cardMove','faultStages','finalWait','hanRise','reactionAfterRow','reactionEnter','reactionHold']);
   const t = createTimeline(MOBILE_TIMING);
   assert.equal(t.endTime, 15020);
   // First new fault row is fully visible before 3 s.

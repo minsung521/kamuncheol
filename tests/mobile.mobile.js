@@ -45,8 +45,6 @@ function inspect(screen) {
     if (reaction) {
       const a = r(reaction);
       for (const s of ['#ratio-card','.breakdown','.case-header','.result-logo-row']) if (overlap(a, r(q(s)))) problems.push(`${screen}: reaction ∩ ${s}`);
-      // The highlighted chat line (bubble + score tag) must stay readable.
-      document.querySelectorAll('.message.highlighted .chat-bubble, .message.highlighted .message-tag').forEach(el => { if (vis(el) && overlap(a, r(el))) problems.push(`${screen}: reaction covers highlighted line`); });
       if (q('#reaction').dataset.anchor === 'bottom') {
         // Stands on the physical screen bottom (its chest cut-off edge leaves the screen); top/left/right stay on screen.
         if (a.x < -eps || a.r > fit.W + eps || a.y < fit.top) problems.push(`${screen}: reaction cut off ${JSON.stringify(a)}`);
@@ -104,7 +102,7 @@ for (const phone of PHONES) {
 test.describe('touch controls and URL parameters (393×852)', () => {
   test.use({ viewport:{ width:393, height:852 }, isMobile:true, hasTouch:true });
 
-  test('Han photos only as accents: 03-2 shocked face and 03-6 verdict; removed ones are never loaded', async ({ page }) => {
+  test('Han photos only as accents: big 03-2 shocked face and 03-6 verdict; removed ones are never loaded', async ({ page }) => {
     const requested = [];
     page.on('request', r => requested.push(decodeURIComponent(r.url())));
     await open(page);
@@ -121,6 +119,10 @@ test.describe('touch controls and URL parameters (393×852)', () => {
       const st = await page.evaluate(t => { window.demo.seek(t); return { screen:window.demo.state.screen, reaction:!document.querySelector('#reaction').hidden }; }, t);
       if (st.reaction) expect(st.screen, `reaction at ${t}ms`).toBe('03-2');
     }
+    // The shocked face is big: at least 70% of the screen width, standing on the screen bottom.
+    await page.evaluate(s => window.demo.jump(s), '03-2');
+    const face = await page.locator('#reaction img:not([hidden])').boundingBox();
+    expect(face.width).toBeGreaterThan(393 * 0.7);
     const loadedHan = [...new Set(requested.filter(u => HAN.test(u)).map(u => u.split('/assets/')[1].slice(0,3)))].sort();
     expect(loadedHan).toEqual(['04_','11_']);
   });

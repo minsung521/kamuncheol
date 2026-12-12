@@ -89,7 +89,23 @@ function finalGeometry() {
 function reactionBox(r) {
   if(r.anchor!=='bottom') return r;
   const bottom=D.height+fitInfo.bleed, h=Math.min(r.maxH,bottom-r.minTop), w=h*r.aspect;
-  return {...r,x:D.width-r.right-w,y:bottom-h,w,h,imageW:w,imageH:h};
+  const x=r.centerX!==undefined?r.centerX-w/2:D.width-r.right-w;
+  return {...r,x,y:bottom-h,w,h,imageW:w,imageH:h};
+}
+const easeOutBack=x=>{const c=1.70158;return 1+(c+1)*(x-1)**3+c*(x-1)**2;};
+// Reaction motion for one fault stage. slam: drops in big, overshoots, lands (stamp-like)
+// and shakes the result screen once; otherwise the Mac-style pop/fade.
+function reactionMotion(r,f) {
+  const start=T.scroll+T.highlightAfterScroll+T.rowAfterHighlight+T.reactionAfterRow;
+  const p=clamp((f.age-start)/T.reactionEnter), exit=clamp((f.age-start-T.reactionEnter-T.reactionHold)/T.reactionExit);
+  if(!r.slam) return {opacity:f.reactionOpacity,transform:`scale(${f.reactionPop})`,shake:[0,0]};
+  const k=1-easeOutBack(p); // 1 → slight negative (overshoot) → 0
+  const q=clamp((f.age-start-T.reactionEnter)/r.slam.shakeMs), amp=q>0&&q<1?r.slam.shake*(1-q):0;
+  return {
+    opacity:Math.min(1,p*4)*(1-exit),
+    transform:`translateY(${exit*r.h*.25}px) scale(${1+(r.slam.from-1)*k})`,
+    shake:[amp*Math.sin(q*Math.PI*7),amp*.6*Math.cos(q*Math.PI*9)],
+  };
 }
 
 function render() {
@@ -116,15 +132,17 @@ function render() {
   setVisible(els.verdict,revealed);setVisible(els['verdict-slot'],!revealed);
   const showReaction=playing&&!!reactionImages[f.index]&&f.reactionOpacity>0;
   setVisible(els.reaction,showReaction);
+  let shake=[0,0];
   if(showReaction) {
-    const r=reactionBox(D.reactions[f.index]);
+    const r=reactionBox(D.reactions[f.index]), m=reactionMotion(r,f);
+    shake=m.shake;
     reactionImages.forEach((img,i)=>img&&setVisible(img,i===f.index));
-    // Bottom-anchored reactions rise from the screen edge; others pop in place.
-    const enter=r.anchor==='bottom'?`translateY(${(1-(f.reactionPop-.9)/.1)*r.h*.35}px)`:`scale(${f.reactionPop})`;
     els.reaction.dataset.anchor=r.anchor||'';
-    Object.assign(els.reaction.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',opacity:String(f.reactionOpacity),transform:enter,transformOrigin:r.anchor==='bottom'?'50% 100%':'center'});
+    Object.assign(els.reaction.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',opacity:String(m.opacity),transform:m.transform,transformOrigin:r.anchor==='bottom'?'50% 100%':'center'});
     Object.assign(reactionImages[f.index].style,{width:r.imageW+'px',height:r.imageH+'px',transform:`rotate(${r.rotate}deg)`});
   }
+  els['result-background'].style.transform=shake[0]||shake[1]?`translate(${shake[0]}px,${shake[1]}px)`:'none';
+  els['ratio-card'].style.translate=shake[0]||shake[1]?`${shake[0]}px ${shake[1]}px`:'none';
   setVisible(els.stamp,revealed);
   const s=f.stamp??1;
   els.stamp.style.opacity=s===0?'0':'1';
