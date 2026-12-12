@@ -110,7 +110,8 @@ test.describe('touch controls and URL parameters (393×852)', () => {
       expect(shown, screen).toEqual(want);
     }
     // Whole playback: reactions appear only during 03-4.
-    for (let t = 0; t <= 11520; t += 40) {
+    const end = await page.evaluate(() => window.demo.endTime);
+    for (let t = 0; t <= end; t += 40) {
       const st = await page.evaluate(t => { window.demo.seek(t); return { screen:window.demo.state.screen, reaction:!document.querySelector('#reaction').hidden }; }, t);
       if (st.reaction) expect(st.screen, `reaction at ${t}ms`).toBe('03-4');
     }
@@ -130,12 +131,12 @@ test.describe('touch controls and URL parameters (393×852)', () => {
     await page.clock.install();
     await page.touchscreen.tap(200, 500);
     await expect(stage(page)).toHaveAttribute('data-screen', '02');
-    await page.clock.runFor(1100); await expect(stage(page)).toHaveAttribute('data-screen', '03-1');
+    await page.clock.runFor(1300); await expect(stage(page)).toHaveAttribute('data-screen', '03-1');
     await page.clock.runFor(1000); await expect(page.locator('#reaction')).toBeHidden();
     await expect(page.locator('.fault-row').nth(1)).toHaveCSS('opacity', '1');
-    await page.clock.runFor(5800); await expect(stage(page)).toHaveAttribute('data-screen', '03-4');
+    await page.clock.runFor(7200); await expect(stage(page)).toHaveAttribute('data-screen', '03-4'); // t≈9.5 s, reaction from 9.22 s
     await expect(page.locator('#reaction')).toBeVisible();
-    await page.clock.runFor(4200);
+    await page.clock.runFor(6000);
     expect(await page.evaluate(() => window.demo.state)).toMatchObject({ screen:'03-6', running:false });
     expect(await page.evaluate(() => window.demo.state.time)).toBe(await page.evaluate(() => window.demo.endTime));
     // Taps in the middle of the final screen do nothing; the details button goes back to 03-5 and stays.
@@ -148,13 +149,13 @@ test.describe('touch controls and URL parameters (393×852)', () => {
 
   test('hidden reset: three taps in the top-left corner → 00 at any moment; two taps do not', async ({ page }) => {
     await page.clock.install(); await open(page);
-    for (const t of [500, 1600, 5200, 9700, 10400, 11200]) {
+    for (const t of [500, 1600, 5200, 9700, 12900, 14400]) {
       await page.evaluate(t => { window.demo.seek(t); window.demo.resume(); }, t);
       await page.clock.runFor(30);
       await page.touchscreen.tap(20, 20); await page.touchscreen.tap(20, 20);
       expect(await page.evaluate(() => window.demo.state.screen)).not.toBe('00');
       await page.touchscreen.tap(20, 20);
-      await page.clock.runFor(15000);
+      await page.clock.runFor(17000);
       expect(await page.evaluate(() => window.demo.state)).toMatchObject({ screen:'00', running:false, time:0, detailsLocked:false });
       await expect(page.locator('#result')).toBeHidden(); await expect(page.locator('.highlighted')).toHaveCount(0);
     }
@@ -167,7 +168,7 @@ test.describe('touch controls and URL parameters (393×852)', () => {
     await page.clock.install(); await open(page, '?autoplay=1');
     await page.clock.runFor(900); expect(await page.evaluate(() => window.demo.state)).toMatchObject({ screen:'00', running:false });
     await page.clock.runFor(200); expect(await page.evaluate(() => window.demo.state)).toMatchObject({ screen:'02', running:true });
-    await page.clock.runFor(12000); expect(await page.evaluate(() => window.demo.state.screen)).toBe('03-6');
+    await page.clock.runFor(15500); expect(await page.evaluate(() => window.demo.state.screen)).toBe('03-6');
   });
 
   test('?screen=03-5 opens a frozen still; taps do not start anything', async ({ page }) => {

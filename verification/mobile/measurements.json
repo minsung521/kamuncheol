@@ -41,7 +41,7 @@
     "02": {
       "state": {
         "screen": "02",
-        "time": 625,
+        "time": 750,
         "running": false,
         "ready": true,
         "detailsLocked": false,
@@ -67,7 +67,7 @@
     "03-1": {
       "state": {
         "screen": "03-1",
-        "time": 1900,
+        "time": 2100,
         "running": false,
         "ready": true,
         "detailsLocked": false,
@@ -93,7 +93,7 @@
     "03-2": {
       "state": {
         "screen": "03-2",
-        "time": 3900,
+        "time": 4600,
         "running": false,
         "ready": true,
         "detailsLocked": false,
@@ -119,7 +119,7 @@
     "03-3": {
       "state": {
         "screen": "03-3",
-        "time": 5900,
+        "time": 7100,
         "running": false,
         "ready": true,
         "detailsLocked": false,
@@ -145,7 +145,7 @@
     "03-4": {
       "state": {
         "screen": "03-4",
-        "time": 7900,
+        "time": 9600,
         "running": false,
         "ready": true,
         "detailsLocked": false,
@@ -171,7 +171,7 @@
     "03-5": {
       "state": {
         "screen": "03-5",
-        "time": 9500,
+        "time": 11700,
         "running": false,
         "ready": true,
         "detailsLocked": false,
@@ -197,7 +197,7 @@
     "03-6": {
       "state": {
         "screen": "03-6",
-        "time": 11520,
+        "time": 15020,
         "running": false,
         "ready": true,
         "detailsLocked": false,

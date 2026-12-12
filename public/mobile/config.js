@@ -3,9 +3,20 @@
 import { TIMING, DEMO_FILES, MESSAGES, FAULTS } from '../config.js';
 export { DEMO_FILES, MESSAGES, FAULTS };
 
-// Reuse the Mac timing. Only the analysis screen is shortened so the first fault
-// row lands ~1.4 s after the tap (Mac 2500 → 1000).
-export const MOBILE_TIMING = Object.freeze({ ...TIMING, analysis: 1000 });
+// Mac timing with mobile overrides: a short analysis so the first fault row lands
+// ~1.6 s after the tap, then more time on every screen to read it (12/12 feedback).
+//   analysis 2500→1200 · each fault stage 2000→2500 · 03-4 reaction hold 1000→1500
+//   03-5 wait before the dim 400→1500 · Han rise 550→650 · card move 650→750
+// Tap → final landing: 15.02 s (Mac 13.02 s).
+export const MOBILE_TIMING = Object.freeze({
+  ...TIMING,
+  analysis: 1200,
+  faultStages: Object.freeze([2500, 2500, 2500, 2500]),
+  reactionHold: 1500,
+  finalWait: 1500,
+  hanRise: 650,
+  cardMove: 750,
+});
 
 // Design canvas: 390×750 CSS px. It is scaled uniformly to the viewport width and
 // centered in the area between the safe-area insets. In an iPhone home-screen app
