@@ -1,0 +1,9 @@
+{
+  "name": "카문철 · 과실비율 판정소",
+  "short_name": "카문철",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fee500",
+  "theme_color": "#fee500",
+  "icons": [{ "src": "/assets/stamp.png", "sizes": "285x285", "type": "image/png" }]
+}
