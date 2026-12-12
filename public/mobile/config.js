@@ -4,7 +4,7 @@ import { TIMING, DEMO_FILES, MESSAGES, FAULTS } from '../config.js';
 export { DEMO_FILES, MESSAGES, FAULTS };
 
 // Reuse the Mac timing. Only the analysis screen is shortened so the first fault
-// row + reaction land inside the first ~1.5 s after the tap (Mac 2500 → 1000).
+// row lands ~1.4 s after the tap (Mac 2500 → 1000).
 export const MOBILE_TIMING = Object.freeze({ ...TIMING, analysis: 1000 });
 
 // Design canvas: 390×750 CSS px. It is scaled uniformly to the viewport width and
